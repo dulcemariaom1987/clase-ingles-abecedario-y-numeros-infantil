@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f0f4ff;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;}
+.app{max-width:960px;margin:0 auto;padding:1rem;}
+.hero{border-radius:24px;padding:2rem 1.5rem;margin-bottom:1rem;background:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'🌟⭐✨';position:absolute;top:8px;left:0;width:100%;font-size:22px;opacity:.2;letter-spacing:24px;}
+.hero h1{font-size:clamp(22px,5vw,30px);font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.2);margin-bottom:6px;}
+.hero p{font-size:14px;color:rgba(255,255,255,.9);margin-bottom:1rem;}
+.hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.hero-pill{background:rgba(255,255,255,.25);border-radius:20px;padding:5px 16px;font-size:13px;color:#fff;font-weight:700;}
+.nav-wrap{background:#fff;border:2px solid #e0e7ff;border-radius:16px;padding:.6rem;margin-bottom:1rem;display:flex;gap:6px;flex-wrap:wrap;}
+.ntab{padding:8px 13px;border-radius:10px;border:2px solid #e0e7ff;font-size:13px;font-weight:800;cursor:pointer;background:#f8faff;color:#6b7280;transition:all .2s;white-space:nowrap;}
+.ntab:hover{border-color:#6366f1;color:#6366f1;}
+.ntab.on{color:#fff;border-color:transparent;}
+.sec{display:none;}.sec.on{display:block;}
+.card{background:#fff;border:2px solid #e0e7ff;border-radius:20px;padding:1.4rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(99,102,241,.07);}
+.card-hdr{display:flex;align-items:center;gap:12px;margin-bottom:1rem;}
+.card-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.card-ttl{font-size:clamp(16px,3vw,19px);font-weight:800;color:#1a1a2e;}
+.card-sub{font-size:13px;color:#888;}
+.instr{border-left:4px solid #6366f1;border-radius:0 10px 10px 0;background:#eef2ff;padding:12px 15px;margin-bottom:1rem;font-size:14px;color:#3730a3;font-weight:600;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:12px;border:2px solid #e0e7ff;background:#fff;color:#1a1a2e;font-size:14px;cursor:pointer;font-weight:800;transition:all .2s;}
+.btn:hover{border-color:#6366f1;}
+.btn.pri{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-color:transparent;}
+.btn.green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:transparent;}
+.btn.pink{background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;border-color:transparent;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem;}
+.sound-btn{display:inline-flex;align-items:center;gap:4px;background:#eef2ff;border:2px solid #c7d2fe;border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12px;color:#4f46e5;font-weight:800;transition:all .2s;}
+.sound-btn:hover{background:#c7d2fe;}
+.sound-btn.playing{background:#6366f1;color:#fff;}
+.score-box{border-radius:16px;padding:1.1rem;text-align:center;margin-top:1rem;background:#f8faff;border:2px solid #e0e7ff;}
+.score-num{font-size:clamp(28px,5vw,38px);font-weight:800;color:#6366f1;}
+.score-lbl{font-size:14px;color:#888;margin-top:4px;}
+.score-msg{font-size:15px;font-weight:700;color:#1a1a2e;margin-top:6px;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt{padding:14px;border-radius:12px;border:2px solid #e0e7ff;background:#f8faff;font-size:clamp(15px,3vw,18px);font-weight:800;cursor:pointer;text-align:center;transition:all .15s;color:#1a1a2e;}
+.opt:hover{border-color:#6366f1;background:#eef2ff;}
+.opt.ok{border-color:#10b981;background:#ecfdf5;color:#047857;}
+.opt.err{border-color:#ef4444;background:#fef2f2;color:#dc2626;}
+.progress-wrap{background:#e0e7ff;border-radius:20px;height:12px;overflow:hidden;margin-bottom:1rem;}
+.progress-bar{height:12px;border-radius:20px;background:linear-gradient(90deg,#6366f1,#ec4899);transition:width .4s;}
+.fill-row{padding:13px 0;border-bottom:2px dashed #e0e7ff;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.fill-row:last-child{border-bottom:none;}
+.fill-inp{border:none;border-bottom:3px solid #c7d2fe;background:transparent;font-size:18px;width:80px;outline:none;color:#6366f1;font-weight:800;padding:2px 4px;text-align:center;}
+.fill-inp:focus{border-bottom-color:#6366f1;}
+.fill-inp.ok{border-bottom-color:#10b981;color:#047857;}
+.fill-inp.err{border-bottom-color:#ef4444;color:#dc2626;}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:540px;margin:0 auto;}
+.mem-card{border-radius:14px;min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:2px solid #e0e7ff;background:#f8faff;font-size:13px;font-weight:800;transition:all .2s;color:#bbb;gap:4px;text-align:center;padding:8px;}
+.mem-card.face{background:#eef2ff;border-color:#c7d2fe;color:#1a1a2e;}
+.mem-card.matched{border-color:#10b981;background:#ecfdf5;color:#047857;}
+.mem-card.wf{border-color:#ef4444;background:#fef2f2;}
+.bingo-cell{border-radius:12px;padding:10px 6px;text-align:center;border:2px solid #e0e7ff;cursor:pointer;background:#f8faff;transition:all .2s;font-size:13px;font-weight:800;color:#1a1a2e;}
+.bingo-cell:hover{border-color:#6366f1;}
+.bingo-cell.called{border-color:#f59e0b;background:#fffbeb;color:#92400e;}
+.bingo-cell.marked{border-color:#10b981;background:#ecfdf5;color:#047857;}
+.bingo-win{border-radius:14px;padding:1rem;background:#ecfdf5;border:3px solid #10b981;text-align:center;font-size:18px;font-weight:800;color:#047857;margin-top:.75rem;}
+.ag-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:2px dashed #e0e7ff;}
+.ag-item:last-child{border-bottom:none;}
+.ag-time{font-size:12px;border-radius:8px;padding:4px 11px;min-width:72px;text-align:center;flex-shrink:0;margin-top:2px;font-weight:800;color:#fff;}
+.ag-txt{font-size:14px;color:#1a1a2e;line-height:1.6;}
+.ag-txt small{color:#888;font-size:12px;}
+.tip{display:flex;gap:8px;background:#fffbeb;border-radius:12px;padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:#92400e;border:2px solid #fde68a;font-weight:600;}
+.letter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-bottom:1rem;}
+.letter-card{border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;border:2px solid;transition:all .2s;background:#f8faff;}
+.letter-card:hover{transform:scale(1.07);}
+.letter-big{font-size:22px;font-weight:800;}
+.letter-sound{font-size:11px;font-style:italic;margin-top:2px;}
+.letter-word{font-size:10px;margin-top:1px;}
+.number-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-bottom:1rem;}
+.num-card{border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;border:2px solid;transition:all .2s;background:#f8faff;}
+.num-card:hover{transform:scale(1.07);}
+.num-big{font-size:24px;font-weight:800;}
+.num-word{font-size:12px;font-weight:700;margin-top:2px;}
+.num-es{font-size:11px;color:#888;}
+.spellit-emoji{font-size:60px;display:block;text-align:center;margin-bottom:.5rem;}
+.spellit-word{font-size:20px;font-weight:800;text-align:center;color:#4f46e5;margin-bottom:1rem;letter-spacing:3px;}
+.letter-input-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.letter-box{width:44px;height:50px;border:3px solid #c7d2fe;border-radius:10px;font-size:20px;font-weight:800;text-align:center;outline:none;color:#4f46e5;background:#eef2ff;text-transform:uppercase;}
+.letter-box:focus{border-color:#6366f1;}
+.letter-box.ok{border-color:#10b981;background:#ecfdf5;color:#047857;}
+.letter-box.err{border-color:#ef4444;background:#fef2f2;color:#dc2626;}
+.counting-display{text-align:center;padding:1rem;}
+.counting-emoji{font-size:48px;display:block;margin-bottom:.5rem;}
+.counting-num{font-size:28px;font-weight:800;color:#4f46e5;}
+.counting-word{font-size:18px;color:#6366f1;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hero">
+  <h1>The Alphabet &amp; Numbers ⭐</h1>
+  <p>Clase de 1 hora · ¡Aprende el abecedario y los números en inglés jugando y escuchando!</p>
+  <div class="hero-pills">
+    <span class="hero-pill">⏱ 60 min</span>
+    <span class="hero-pill">🎮 6 juegos</span>
+    <span class="hero-pill">🔊 Con sonido</span>
+    <span class="hero-pill">A-Z y 1-20</span>
+  </div>
+</div>
+<div class="nav-wrap" id="nav-wrap"></div>
+
+<!-- AGENDA -->
+<div class="sec on" id="sec-agenda">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#eef2ff;">📋</div><div><div class="card-ttl">Plan de la clase</div><div class="card-sub">60 minutos de diversión y aprendizaje</div></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#6366f1;">0–3</span><div class="ag-txt"><strong>Bienvenida</strong><br><small>¿Cuántas letras tiene el abecedario en inglés? ¡Intenta adivinar!</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#8b5cf6;">3–15</span><div class="ag-txt"><strong>Lección: El abecedario</strong><br><small>Las 26 letras con sonido, ejemplo y emoji. Toca cada tarjeta</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#ec4899;">15–23</span><div class="ag-txt"><strong>Lección: Los números 1–20</strong><br><small>Números con su nombre en inglés y audio. Toca para escuchar</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#f59e0b;">23–31</span><div class="ag-txt"><strong>Juego 1 — Quiz del abecedario</strong><br><small>¿Sabes qué letra o número es? 10 preguntas</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#10b981;">31–39</span><div class="ag-txt"><strong>Juego 2 — Deletrea la palabra</strong><br><small>Escucha y escribe las letras de la palabra en inglés</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#6366f1;">39–47</span><div class="ag-txt"><strong>Juego 3 — Memory letras y números</strong><br><small>Encuentra la pareja de cada letra o número</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#ec4899;">47–54</span><div class="ag-txt"><strong>Juego 4 — Completa la secuencia</strong><br><small>¿Qué letra o número falta?</small></div></div>
+  </div>
+  <div class="tip">💡 Usa los botones de arriba para navegar. ¡Presiona 🔊 en cualquier tarjeta para escuchar el sonido!</div>
+</div>
+
+<!-- ABECEDARIO -->
+<div class="sec" id="sec-abc">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#eef2ff;">🔤</div><div><div class="card-ttl">El Abecedario en inglés — The Alphabet</div><div class="card-sub">26 letras · Toca cada una para escucharla · Repítela en voz alta</div></div></div>
+    <div class="instr">El abecedario en inglés tiene <strong>26 letras</strong>. Haz clic en cada tarjeta para escuchar cómo se pronuncia la letra en inglés. ¡Repítela en voz alta cada vez!</div>
+    <div class="letter-grid" id="letter-grid"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="playAllLetters()">🔊 Escuchar todo el abecedario</button>
+      <button class="btn" onclick="stopSpeech()">⏹ Parar</button>
+    </div>
+  </div>
+</div>
+
+<!-- NÚMEROS -->
+<div class="sec" id="sec-nums">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#ecfdf5;">🔢</div><div><div class="card-ttl">Los Números — Numbers 1–20</div><div class="card-sub">Toca cada número para escuchar cómo se dice en inglés</div></div></div>
+    <div class="instr">Los números en inglés son diferentes a los del español. Toca cada tarjeta para escuchar la pronunciación. ¡Repite en voz alta!</div>
+    <div class="number-grid" id="number-grid"></div>
+    <div class="btn-row">
+      <button class="btn green" onclick="playAllNumbers()">🔊 Contar del 1 al 20</button>
+      <button class="btn" onclick="stopSpeech()">⏹ Parar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#fffbeb;">⭐</div><div><div class="card-ttl">Truco para recordar</div><div class="card-sub">Los números del 13 al 19 terminan en -TEEN</div></div></div>
+    <div style="background:#fffbeb;border:2px solid #fde68a;border-radius:12px;padding:1rem;font-size:14px;color:#92400e;line-height:1.9;">
+      🌟 <strong>13 = thirteen</strong> (trece → ¡suena como "three" + teen!)<br>
+      🌟 <strong>14 = fourteen</strong> (catorce → ¡suena como "four" + teen!)<br>
+      🌟 Del 13 al 19: todos terminan en <strong>-TEEN</strong><br>
+      🌟 <strong>20 = twenty</strong> — ¡es especial, no termina en teen!<br><br>
+      <button class="sound-btn" onclick="speak('thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty')">🔊 Escuchar 13–20</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sec" id="sec-quiz">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#fffbeb;">🎯</div><div><div class="card-ttl">Juego 1 — Quiz rápido</div><div class="card-sub">Letras y números en inglés · ¡10 preguntas!</div></div></div>
+    <div class="instr">Escucha el audio y elige la respuesta correcta. ¡El primero en responder gana el punto! Compitan entre los dos.</div>
+    <div class="progress-wrap"><div class="progress-bar" id="qpbar" style="width:0%;"></div></div>
+    <div id="quiz-area"></div>
+    <div class="score-box" id="quiz-score" style="display:none;">
+      <div class="score-num" id="qsnum">0/10</div>
+      <div class="score-lbl">Respuestas correctas</div>
+      <div class="score-msg" id="qsmsg"></div>
+    </div>
+    <div class="btn-row"><button class="btn pri" onclick="startQuiz()">🔄 Reiniciar</button></div>
+  </div>
+</div>
+
+<!-- DELETREA -->
+<div class="sec" id="sec-spell">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#eef2ff;">✏️</div><div><div class="card-ttl">Juego 2 — Deletrea la palabra</div><div class="card-sub">Escucha · Escribe letra por letra</div></div></div>
+    <div class="instr">Mira el emoji, escucha la palabra y escríbela letra por letra en los cuadros. ¡Presiona 🔊 para escuchar de nuevo cuantas veces quieras!</div>
+    <div id="spell-area"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="checkSpell()">✅ Verificar</button>
+      <button class="btn" onclick="revealSpell()">👁 Ver respuesta</button>
+      <button class="btn" onclick="nextSpell()">➡ Siguiente</button>
+    </div>
+    <div class="score-box" id="spell-score" style="display:none;">
+      <div class="score-num" id="spell-snum">✓</div>
+      <div class="score-lbl" id="spell-slbl"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div class="sec" id="sec-memory">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#ecfdf5;">🃏</div><div><div class="card-ttl">Juego 3 — Memory</div><div class="card-sub">Letra ↔ Palabra que empieza con esa letra</div></div></div>
+    <div class="instr">Haz clic en dos tarjetas. Si la letra y la imagen/palabra que empieza con esa letra coinciden, ¡encontraste una pareja! Al acertar escucharás el sonido.</div>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div class="score-box">
+      <div class="score-num" id="mem-score">0 / 8</div>
+      <div class="score-lbl">Parejas encontradas</div>
+    </div>
+    <div id="mem-win" style="display:none;" class="bingo-win">¡¡Ganaron!! ¡Encontraron todas las parejas! 🎉</div>
+    <div class="btn-row"><button class="btn pri" onclick="startMemory()">🔄 Nuevo juego</button></div>
+  </div>
+</div>
+
+<!-- COMPLETA LA SECUENCIA -->
+<div class="sec" id="sec-sequence">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ico" style="background:#fffbeb;">🧩</div><div><div class="card-ttl">Juego 4 — Completa la secuencia</div><div class="card-sub">¿Qué letra o número falta?</div></div></div>
+    <div class="instr">Mira la secuencia y escribe la letra o número que falta en el espacio. ¡Puedes usar la lección para ayudarte!</div>
+    <div id="seq-area"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="checkSeq()">✅ Verificar</button>
+      <button class="btn" onclick="revealSeq()">👁 Ver respuestas</button>
+      <button class="btn" onclick="resetSeq()">🔄 Reiniciar</button>
+    </div>
+    <div class="score-box" id="seq-score" style="display:none;">
+      <div class="score-num" id="seq-snum">0/10</div>
+      <div class="score-lbl">Respuestas correctas</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function speak(text, cb) {
+  if (!window.speechSynthesis) { if (cb) cb(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.82; u.pitch = 1.15;
+  if (cb) u.onend = cb;
+  window.speechSynthesis.speak(u);
+}
+function stopSpeech() { window.speechSynthesis.cancel(); }
+
+const SECS = [
+  {id:'agenda',   label:'📋 Plan',       color:'#6366f1'},
+  {id:'abc',      label:'🔤 Abecedario', color:'#8b5cf6'},
+  {id:'nums',     label:'🔢 Números',    color:'#10b981'},
+  {id:'quiz',     label:'🎯 Juego 1',    color:'#f59e0b'},
+  {id:'spell',    label:'✏️ Juego 2',    color:'#6366f1'},
+  {id:'memory',   label:'🃏 Juego 3',    color:'#ec4899'},
+  {id:'sequence', label:'🧩 Juego 4',    color:'#f59e0b'},
+];
+function switchTo(id) {
+  SECS.forEach(s => {
+    const b = document.getElementById('nb-' + s.id);
+    const sec = document.getElementById('sec-' + s.id);
+    const on = s.id === id;
+    if (b) { b.classList.toggle('on', on); b.style.background = on ? s.color : ''; b.style.color = on ? '#fff' : ''; b.style.borderColor = on ? s.color : ''; }
+    if (sec) sec.classList.toggle('on', on);
+  });
+}
+const nw = document.getElementById('nav-wrap');
+SECS.forEach(s => {
+  const b = document.createElement('button');
+  b.className = 'ntab' + (s.id === 'agenda' ? ' on' : '');
+  b.id = 'nb-' + s.id; b.textContent = s.label;
+  if (s.id === 'agenda') { b.style.background = s.color; b.style.color = '#fff'; b.style.borderColor = s.color; }
+  b.addEventListener('click', () => switchTo(s.id));
+  nw.appendChild(b);
+});
+
+// ALPHABET DATA
+const alphabet = [
+  {l:'A',sound:'ei',word:'Apple',emoji:'🍎',color:'#ef4444'},
+  {l:'B',sound:'bi',word:'Ball',emoji:'⚽',color:'#f59e0b'},
+  {l:'C',sound:'si',word:'Cat',emoji:'🐱',color:'#10b981'},
+  {l:'D',sound:'di',word:'Dog',emoji:'🐶',color:'#3b82f6'},
+  {l:'E',sound:'i',word:'Elephant',emoji:'🐘',color:'#8b5cf6'},
+  {l:'F',sound:'ef',word:'Fish',emoji:'🐟',color:'#ec4899'},
+  {l:'G',sound:'yi',word:'Grapes',emoji:'🍇',color:'#6366f1'},
+  {l:'H',sound:'eich',word:'House',emoji:'🏠',color:'#ef4444'},
+  {l:'I',sound:'ai',word:'Ice cream',emoji:'🍦',color:'#f59e0b'},
+  {l:'J',sound:'yei',word:'Jump',emoji:'🦘',color:'#10b981'},
+  {l:'K',sound:'kei',word:'Kite',emoji:'🪁',color:'#3b82f6'},
+  {l:'L',sound:'el',word:'Lion',emoji:'🦁',color:'#8b5cf6'},
+  {l:'M',sound:'em',word:'Moon',emoji:'🌙',color:'#ec4899'},
+  {l:'N',sound:'en',word:'Nest',emoji:'🪺',color:'#6366f1'},
+  {l:'O',sound:'ou',word:'Orange',emoji:'🍊',color:'#ef4444'},
+  {l:'P',sound:'pi',word:'Pizza',emoji:'🍕',color:'#f59e0b'},
+  {l:'Q',sound:'kiu',word:'Queen',emoji:'👑',color:'#10b981'},
+  {l:'R',sound:'ar',word:'Rainbow',emoji:'🌈',color:'#3b82f6'},
+  {l:'S',sound:'es',word:'Star',emoji:'⭐',color:'#8b5cf6'},
+  {l:'T',sound:'ti',word:'Tiger',emoji:'🐯',color:'#ec4899'},
+  {l:'U',sound:'iu',word:'Umbrella',emoji:'☂️',color:'#6366f1'},
+  {l:'V',sound:'vi',word:'Violin',emoji:'🎻',color:'#ef4444'},
+  {l:'W',sound:'dóbol iu',word:'Water',emoji:'💧',color:'#f59e0b'},
+  {l:'X',sound:'eks',word:'X-ray',emoji:'🔬',color:'#10b981'},
+  {l:'Y',sound:'uai',word:'Yellow',emoji:'🌟',color:'#3b82f6'},
+  {l:'Z',sound:'zi',word:'Zebra',emoji:'🦓',color:'#8b5cf6'},
+];
+
+const numbers = [
+  {n:1,w:'One',es:'Uno',emoji:'1️⃣'},
+  {n:2,w:'Two',es:'Dos',emoji:'2️⃣'},
+  {n:3,w:'Three',es:'Tres',emoji:'3️⃣'},
+  {n:4,w:'Four',es:'Cuatro',emoji:'4️⃣'},
+  {n:5,w:'Five',es:'Cinco',emoji:'5️⃣'},
+  {n:6,w:'Six',es:'Seis',emoji:'6️⃣'},
+  {n:7,w:'Seven',es:'Siete',emoji:'7️⃣'},
+  {n:8,w:'Eight',es:'Ocho',emoji:'8️⃣'},
+  {n:9,w:'Nine',es:'Nueve',emoji:'9️⃣'},
+  {n:10,w:'Ten',es:'Diez',emoji:'🔟'},
+  {n:11,w:'Eleven',es:'Once',emoji:'1️⃣1️⃣'},
+  {n:12,w:'Twelve',es:'Doce',emoji:'1️⃣2️⃣'},
+  {n:13,w:'Thirteen',es:'Trece',emoji:'1️⃣3️⃣'},
+  {n:14,w:'Fourteen',es:'Catorce',emoji:'1️⃣4️⃣'},
+  {n:15,w:'Fifteen',es:'Quince',emoji:'1️⃣5️⃣'},
+  {n:16,w:'Sixteen',es:'Dieciséis',emoji:'1️⃣6️⃣'},
+  {n:17,w:'Seventeen',es:'Diecisiete',emoji:'1️⃣7️⃣'},
+  {n:18,w:'Eighteen',es:'Dieciocho',emoji:'1️⃣8️⃣'},
+  {n:19,w:'Nineteen',es:'Diecinueve',emoji:'1️⃣9️⃣'},
+  {n:20,w:'Twenty',es:'Veinte',emoji:'2️⃣0️⃣'},
+];
+
+// BUILD ALPHABET GRID
+(function buildAlpha() {
+  const g = document.getElementById('letter-grid');
+  alphabet.forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'letter-card';
+    d.style.borderColor = a.color + '55';
+    d.style.background = a.color + '12';
+    d.innerHTML = `<div class="letter-big" style="color:${a.color};">${a.l}</div><div class="letter-sound" style="color:${a.color}88;">"${a.sound}"</div><div class="letter-word" style="color:#888;">${a.emoji} ${a.word}</div>`;
+    d.onclick = () => { speak(a.l); };
+    g.appendChild(d);
+  });
+})();
+
+let alphaPlaying = false, alphaIdx = 0;
+function playAllLetters() {
+  stopSpeech(); alphaIdx = 0; alphaPlaying = true;
+  function next() {
+    if (alphaIdx >= alphabet.length || !alphaPlaying) { alphaPlaying = false; return; }
+    const a = alphabet[alphaIdx];
+    const u = new SpeechSynthesisUtterance(a.l);
+    u.lang = 'en-US'; u.rate = 0.7; u.pitch = 1.2;
+    u.onend = () => { alphaIdx++; setTimeout(next, 300); };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+// BUILD NUMBER GRID
+const numColors = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#6366f1','#ef4444','#f59e0b','#10b981'];
+(function buildNums() {
+  const g = document.getElementById('number-grid');
+  numbers.forEach((n, i) => {
+    const color = numColors[i % numColors.length];
+    const d = document.createElement('div');
+    d.className = 'num-card';
+    d.style.borderColor = color + '55';
+    d.style.background = color + '12';
+    d.innerHTML = `<div class="num-big" style="color:${color};">${n.n}</div><div class="num-word" style="color:${color};">${n.w}</div><div class="num-es">${n.es}</div>`;
+    d.onclick = () => speak(n.w);
+    g.appendChild(d);
+  });
+})();
+
+let numPlaying = false, numIdx = 0;
+function playAllNumbers() {
+  stopSpeech(); numIdx = 0; numPlaying = true;
+  function next() {
+    if (numIdx >= numbers.length || !numPlaying) { numPlaying = false; return; }
+    const n = numbers[numIdx];
+    const u = new SpeechSynthesisUtterance(n.w);
+    u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.1;
+    u.onend = () => { numIdx++; setTimeout(next, 400); };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+
+// QUIZ
+const quizPool = [
+  {q:'¿Cuál es esta letra en inglés?', opts:['A','B','C','D'], ans:'A', speak:'A', type:'letter'},
+  {q:'¿Cuál es esta letra en inglés?', opts:['L','M','N','F'], ans:'M', speak:'M', type:'letter'},
+  {q:'¿Cuál es esta letra en inglés?', opts:['Y','X','Z','V'], ans:'Z', speak:'Z', type:'letter'},
+  {q:'¿Cómo se dice el número 7 en inglés?', opts:['Six','Seven','Eight','Five'], ans:'Seven', speak:'Seven', type:'number'},
+  {q:'¿Cómo se dice el número 12 en inglés?', opts:['Eleven','Thirteen','Twelve','Ten'], ans:'Twelve', speak:'Twelve', type:'number'},
+  {q:'¿Cuál es esta letra en inglés?', opts:['D','P','B','C'], ans:'B', speak:'B', type:'letter'},
+  {q:'¿Cómo se dice el número 15 en inglés?', opts:['Sixteen','Fourteen','Fifteen','Thirteen'], ans:'Fifteen', speak:'Fifteen', type:'number'},
+  {q:'¿Cuál es esta letra en inglés?', opts:['S','R','L','M'], ans:'S', speak:'S', type:'letter'},
+  {q:'¿Cómo se dice el número 20 en inglés?', opts:['Nineteen','Twenty one','Twenty','Eighteen'], ans:'Twenty', speak:'Twenty', type:'number'},
+  {q:'¿Cuál es esta letra en inglés?', opts:['T','D','P','B'], ans:'T', speak:'T', type:'letter'},
+];
+let qIdx = 0, qSc = 0, qAns = false;
+function startQuiz() { qIdx = 0; qSc = 0; qAns = false; document.getElementById('quiz-score').style.display = 'none'; document.getElementById('qpbar').style.width = '0%'; showQ(); }
+function showQ() {
+  const qa = document.getElementById('quiz-area');
+  if (qIdx >= quizPool.length) {
+    qa.innerHTML = ''; document.getElementById('quiz-score').style.display = 'block';
+    document.getElementById('qsnum').textContent = qSc + '/10';
+    const m = qSc < 5 ? '¡Sigan practicando! 💪' : qSc < 8 ? '¡Muy bien! 🌟' : '¡CAMPEONES del abecedario! 🏆';
+    document.getElementById('qsmsg').textContent = m; return;
+  }
+  qAns = false; document.getElementById('qpbar').style.width = ((qIdx / 10) * 100) + '%';
+  const q = quizPool[qIdx];
+  const sh = [...q.opts].sort(() => Math.random() - .5);
+  qa.innerHTML = `<div style="background:#f8faff;border:2px solid #e0e7ff;border-radius:16px;padding:1.25rem;margin-bottom:1rem;text-align:center;"><div style="font-size:16px;font-weight:800;color:#1a1a2e;margin-bottom:.75rem;">${q.q}</div><button class="sound-btn" style="margin-bottom:1rem;" onclick="speak('${q.speak}')">🔊 Escuchar</button><div class="opts" id="opts"></div></div>`;
+  sh.forEach(o => {
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+    b.onclick = () => {
+      if (qAns) return; qAns = true; speak(q.speak);
+      document.querySelectorAll('.opt').forEach(x => x.classList.remove('ok','err'));
+      if (o === q.ans) { b.classList.add('ok'); qSc++; } else { b.classList.add('err'); document.querySelectorAll('.opt').forEach(x => { if (x.textContent === q.ans) x.classList.add('ok'); }); }
+      setTimeout(() => { qIdx++; showQ(); }, 1200);
+    };
+    document.getElementById('opts').appendChild(b);
+  });
+}
+startQuiz();
+
+// SPELLING GAME
+const spellWords = [
+  {word:'CAT', emoji:'🐱', es:'gato'},
+  {word:'DOG', emoji:'🐶', es:'perro'},
+  {word:'SUN', emoji:'☀️', es:'sol'},
+  {word:'BUS', emoji:'🚌', es:'autobús'},
+  {word:'HEN', emoji:'🐔', es:'gallina'},
+  {word:'MAP', emoji:'🗺️', es:'mapa'},
+  {word:'PIG', emoji:'🐷', es:'cerdo'},
+  {word:'CUP', emoji:'☕', es:'taza'},
+];
+let spellIdx = 0;
+function buildSpell() {
+  const w = spellWords[spellIdx];
+  const c = document.getElementById('spell-area');
+  document.getElementById('spell-score').style.display = 'none';
+  c.innerHTML = `<div style="text-align:center;margin-bottom:1rem;"><span class="spellit-emoji">${w.emoji}</span><div style="font-size:15px;color:#888;margin-bottom:.5rem;">= ${w.es}</div><button class="sound-btn" onclick="speak('${w.word.toLowerCase()}')">🔊 Escuchar la palabra</button></div><div class="letter-input-row" id="letter-inputs"></div><div style="text-align:center;font-size:13px;color:#888;">Palabra ${spellIdx+1} de ${spellWords.length} · Pista: tiene ${w.word.length} letras</div>`;
+  const ir = document.getElementById('letter-inputs');
+  w.word.split('').forEach((_, i) => {
+    const inp = document.createElement('input');
+    inp.className = 'letter-box'; inp.maxLength = 1; inp.dataset.idx = i;
+    inp.addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().slice(-1); if (e.target.value && inp.nextSibling) inp.nextSibling.focus(); });
+    ir.appendChild(inp);
+  });
+  ir.firstChild && ir.firstChild.focus();
+}
+function checkSpell() {
+  const w = spellWords[spellIdx].word;
+  const inputs = document.querySelectorAll('.letter-box');
+  let ok = true;
+  inputs.forEach((inp, i) => { if (inp.value.toUpperCase() !== w[i]) { inp.classList.add('err'); ok = false; } else inp.classList.add('ok'); });
+  const s = document.getElementById('spell-score');
+  s.style.display = 'block';
+  document.getElementById('spell-snum').textContent = ok ? '✅' : '❌';
+  document.getElementById('spell-slbl').textContent = ok ? '¡Correcto! La palabra es ' + w : 'La respuesta es: ' + w;
+  if (ok) speak(spellWords[spellIdx].word.toLowerCase());
+}
+function revealSpell() {
+  const w = spellWords[spellIdx].word;
+  document.querySelectorAll('.letter-box').forEach((inp, i) => { inp.value = w[i]; inp.className = 'letter-box ok'; });
+  speak(w.toLowerCase());
+}
+function nextSpell() { spellIdx = (spellIdx + 1) % spellWords.length; buildSpell(); }
+buildSpell();
+
+// MEMORY
+const memPairs = [
+  {letter:'A', word:'Apple', emoji:'🍎'},
+  {letter:'B', word:'Ball',  emoji:'⚽'},
+  {letter:'C', word:'Cat',   emoji:'🐱'},
+  {letter:'D', word:'Dog',   emoji:'🐶'},
+  {letter:'E', word:'Egg',   emoji:'🥚'},
+  {letter:'F', word:'Fish',  emoji:'🐟'},
+  {letter:'G', word:'Grapes',emoji:'🍇'},
+  {letter:'H', word:'House', emoji:'🏠'},
+];
+let memFlipped = [], memMatched = 0;
+function startMemory() {
+  memFlipped = []; memMatched = 0; document.getElementById('mem-score').textContent = '0 / 8'; document.getElementById('mem-win').style.display = 'none';
+  const pairs = [];
+  memPairs.forEach(p => { pairs.push({val:p.letter, match:p.letter, type:'letter'}); pairs.push({val:p.emoji+' '+p.word, match:p.letter, type:'word'}); });
+  const sh = pairs.sort(() => Math.random() - .5);
+  const g = document.getElementById('mem-grid'); g.innerHTML = '';
+  sh.forEach(c => {
+    const d = document.createElement('div'); d.className = 'mem-card';
+    d.dataset.match = c.match; d.dataset.face = c.val; d.dataset.type = c.type;
+    d.innerHTML = '<span style="font-size:26px;">?</span>';
+    d.onclick = () => flipMem(d);
+    g.appendChild(d);
+  });
+}
+function flipMem(el) {
+  if (el.classList.contains('matched') || el.classList.contains('face') || memFlipped.length >= 2) return;
+  el.classList.add('face');
+  el.innerHTML = el.dataset.type === 'letter'
+    ? `<span style="font-size:28px;font-weight:800;color:#4f46e5;">${el.dataset.face}</span>`
+    : `<span style="font-size:14px;font-weight:800;color:#059669;">${el.dataset.face}</span>`;
+  memFlipped.push(el);
+  if (memFlipped.length === 2) {
+    const [a, b] = memFlipped;
+    if (a.dataset.match === b.dataset.match && a !== b) {
+      speak(a.dataset.match);
+      a.classList.add('matched'); b.classList.add('matched'); memMatched++;
+      document.getElementById('mem-score').textContent = memMatched + ' / 8';
+      if (memMatched === 8) document.getElementById('mem-win').style.display = 'block';
+      memFlipped = [];
+    } else {
+      setTimeout(() => {
+        a.classList.add('wf'); b.classList.add('wf');
+        setTimeout(() => { [a,b].forEach(x => { x.classList.remove('face','wf'); x.innerHTML = '<span style="font-size:26px;">?</span>'; }); memFlipped = []; }, 650);
+      }, 500);
+    }
+  }
+}
+startMemory();
+
+// SEQUENCE GAME
+const seqExercises = [
+  {seq:'A, B, C, __, E', ans:'D', hint:'Letras A-E', speak:'A B C D E'},
+  {seq:'H, I, J, __, L', ans:'K', hint:'Letras H-L', speak:'H I J K L'},
+  {seq:'S, T, __, V, W', ans:'U', hint:'Letras S-W', speak:'S T U V W'},
+  {seq:'X, Y, __', ans:'Z', hint:'El final del abecedario', speak:'X Y Z'},
+  {seq:'1, 2, __, 4, 5', ans:'3', hint:'Números 1-5', speak:'one two three four five'},
+  {seq:'6, 7, __, 9, 10', ans:'8', hint:'Números 6-10', speak:'six seven eight nine ten'},
+  {seq:'11, 12, __, 14, 15', ans:'13', hint:'Números 11-15', speak:'eleven twelve thirteen fourteen fifteen'},
+  {seq:'M, N, O, __, Q', ans:'P', hint:'Letras M-Q', speak:'M N O P Q'},
+  {seq:'16, 17, __, 19, 20', ans:'18', hint:'Números 16-20', speak:'sixteen seventeen eighteen nineteen twenty'},
+  {seq:'D, E, F, G, __', ans:'H', hint:'Letras D-H', speak:'D E F G H'},
+];
+function buildSeq() {
+  const c = document.getElementById('seq-area'); c.innerHTML = '';
+  document.getElementById('seq-score').style.display = 'none';
+  seqExercises.forEach((ex, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:2px dashed #e0e7ff;flex-wrap:wrap;';
+    row.innerHTML = `<button class="sound-btn" onclick="speak('${ex.speak}')">🔊</button><span style="font-size:18px;font-weight:800;color:#1a1a2e;min-width:200px;">${ex.seq}</span><input class="fill-inp" id="si-${i}" type="text" placeholder="?" autocomplete="off" style="width:65px;font-size:18px;"/><span style="font-size:12px;color:#888;font-style:italic;">${ex.hint}</span>`;
+    row.querySelector('input').dataset.ans = ex.ans.toUpperCase();
+    c.appendChild(row);
+  });
+}
+function checkSeq() {
+  let sc = 0;
+  seqExercises.forEach((_, i) => {
+    const inp = document.getElementById('si-' + i);
+    if (!inp) return;
+    if (inp.value.trim().toUpperCase() === inp.dataset.ans) { inp.className = 'fill-inp ok'; sc++; } else inp.className = 'fill-inp err';
+  });
+  document.getElementById('seq-score').style.display = 'block';
+  document.getElementById('seq-snum').textContent = sc + '/' + seqExercises.length;
+}
+function revealSeq() { seqExercises.forEach((_, i) => { const inp = document.getElementById('si-' + i); if (inp) { inp.value = inp.dataset.ans; inp.className = 'fill-inp ok'; } }); }
+function resetSeq() { buildSeq(); }
+buildSeq();
+
+</script>
+</body>
+</html>
